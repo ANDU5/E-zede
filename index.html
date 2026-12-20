@@ -306,28 +306,10 @@
       </form>
     </div>
   </div>
-
-<script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://gstatic.com";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAG7if63v19P4YmnHPzeq76xCco0EkUMag",
-      authDomain: "https://firebaseapp.com",
-      projectId: "e-zede",
-      storageBucket: "e-zede.firebasestorage.app",
-      messagingSenderId: "1662889702",
-      appId: "1:1662889702:web:30d6bfe27f8c18e184d527",
-      measurementId: "G-RFK0W36BZ9"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const productsCol = collection(db, "products");
-
-    const SHOPKEEPER_PASSWORD_HASH = "c6b3491f15b3f66f30c82b87431e60114de8abe2e423cb5fdb5ae856b6f64279";
+  <script>
+    const DB_URL = "https://googleapis.com";
+    const PASS_HASH = "c6b3491f15b3f66f30c82b87431e60114de8abe2e423cb5fdb5ae856b6f64279";
     const SAVED_KEY = "eshop_saved_v1";
-    const CURRENCY_KEY = "eshop_currency_v1";
 
     let allItems = [];
     let isLoading = true;
@@ -336,49 +318,60 @@
     let pendingImgData = "";
     let pendingDeleteId = null;
 
-    const getSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; } };
-    const setSaved = (l) => { try { localStorage.setItem(SAVED_KEY, JSON.stringify(l)); } catch {} };
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; }
+    }
+    function setSaved(list) {
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch {}
+    }
 
     function formatMoney(amount, code) {
-      const val = Number(amount) || 0, cur = code || "USD", dec = val % 1 !== 0;
-      if (cur === "ETB") return val.toLocaleString("en-US", { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: 2 }) + " ETB";
-      try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: 2 }).format(val); }
-      catch { return val.toLocaleString("en-US") + " " + cur; }
+      const val = Number(amount) || 0;
+      const cur = code || "ETB";
+      if (cur === "ETB") return val.toLocaleString("en-US") + " ETB";
+      try {
+        return new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(val);
+      } catch {
+        return val.toLocaleString("en-US") + " " + cur;
+      }
     }
 
     async function verifyPw(pw) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
       const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      return hex === SHOPKEEPER_PASSWORD_HASH;
-    }
-
-    function compressImage(src, w, h) {
-      const max = 600;
-      if (w > max || h > max) {
-        if (w >= h) { h = Math.round(h * max / w); w = max; }
-        else { w = Math.round(w * max / h); h = max; }
-      }
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      c.getContext("2d").drawImage(src, 0, 0, w, h);
-      return c.toDataURL("image/jpeg", 0.6);
+      return hex === PASS_HASH;
     }
 
     function readImg(file) {
-      return new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
           const img = new Image();
-          img.onload = () => res(compressImage(img, img.width, img.height));
-          img.onerror = () => rej(new Error("ፎቶውን ማንበብ አልተቻለም።"));
-          img.src = r.result;
+          img.onload = () => {
+            let w = img.width, h = img.height, max = 600;
+            if (w > max || h > max) {
+              if (w >= h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", 0.6));
+          };
+          img.onerror = () => reject(new Error("ፎቶውን ማንበብ አልተቻለም።"));
+          img.src = reader.result;
         };
-        r.onerror = () => rej(new Error("ፋይሉን ማንበብ አልተቻለም።"));
-        r.readAsDataURL(file);
+        reader.onerror = () => reject(new Error("ፋይሉን ማንበብ አልተቻለም።"));
+        reader.readAsDataURL(file);
       });
     }
 
-    const showErr = (id, msg) => { const el = document.getElementById(id); el.textContent = msg; el.classList.toggle("show", Boolean(msg)); };
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.toggle("show", Boolean(msg));
+    }
+
     function clearSelectedImage() {
       pendingImgData = "";
       document.getElementById("pImg").value = "";
@@ -387,7 +380,7 @@
 
     document.getElementById("pImg").addEventListener("change", async (e) => {
       showErr("addErr", "");
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return clearSelectedImage();
       document.getElementById("previewText").textContent = "ፎቶ እየተዘጋጀ ነው...";
       document.getElementById("previewBox").classList.add("show");
@@ -395,9 +388,39 @@
         pendingImgData = await readImg(file);
         document.getElementById("previewImg").src = pendingImgData;
         document.getElementById("previewText").textContent = "ፎቶ ዝግጁ ነው";
-      } catch (err) { clearSelectedImage(); showErr("addErr", err.message); }
+      } catch (err) {
+        clearSelectedImage();
+        showErr("addErr", err.message);
+      }
     });
+
     document.getElementById("clearImgBtn").onclick = clearSelectedImage;
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(DB_URL);
+        const data = await res.json();
+        const docs = data.documents || [];
+        allItems = docs.map(d => {
+          const f = d.fields || {};
+          return {
+            id: d.name.split("/").pop(),
+            name: f.name ? f.name.stringValue : "",
+            price: f.price ? Number(f.price.doubleValue || f.price.integerValue || 0) : 0,
+            currency: f.currency ? f.currency.stringValue : "ETB",
+            category: f.category ? f.category.stringValue : "ልብስ",
+            definition: f.definition ? f.definition.stringValue : "",
+            imageUrl: f.imageUrl ? f.imageUrl.stringValue : "",
+            createdAt: f.createdAt ? Number(f.createdAt.integerValue || f.createdAt.doubleValue || 0) : 0
+          };
+        }).sort((a, b) => b.createdAt - a.createdAt);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        isLoading = false;
+        render();
+      }
+    }
     function render() {
       const saved = getSaved();
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -460,7 +483,11 @@
           const img = document.createElement("img");
           img.src = item.imageUrl;
           img.alt = item.name;
-          img.onerror = () => { media.classList.remove("has-img"); img.remove(); media.insertBefore(document.createTextNode(item.category || "ልብስ"), fav); };
+          img.onerror = () => {
+            media.classList.remove("has-img");
+            img.remove();
+            media.insertBefore(document.createTextNode(item.category || "ልብስ"), fav);
+          };
           media.appendChild(img);
         } else {
           media.textContent = item.category || "ልብስ";
@@ -480,13 +507,26 @@
 
         const body = document.createElement("div");
         body.className = "card-body";
-        const meta = document.createElement("div"); meta.className = "card-meta"; meta.textContent = item.category || "ልብስ";
-        const title = document.createElement("h3"); title.className = "card-title"; title.textContent = item.name;
-        const def = document.createElement("p"); def.className = "card-def"; def.textContent = item.definition;
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        meta.textContent = item.category || "ልብስ";
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = item.name;
+        const def = document.createElement("p");
+        def.className = "card-def";
+        def.textContent = item.definition;
 
-        const foot = document.createElement("div"); foot.className = "card-foot";
-        const price = document.createElement("span"); price.className = "price"; price.textContent = formatMoney(item.price, item.currency);
-        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "del-btn"; delBtn.textContent = "አጥፋ";
+        const foot = document.createElement("div");
+        foot.className = "card-foot";
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = formatMoney(item.price, item.currency);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "አጥፋ";
         delBtn.onclick = () => {
           pendingDeleteId = item.id;
           document.getElementById("delText").textContent = '"' + item.name + '" ይጥፋ?';
@@ -502,12 +542,6 @@
       });
     }
 
-    onSnapshot(query(productsCol, orderBy("createdAt", "desc")), (snapshot) => {
-      allItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      isLoading = false;
-      render();
-    }, () => { isLoading = false; render(); });
-
     document.getElementById("themeBtn").onclick = () => {
       const dark = document.documentElement.classList.toggle("dark");
       document.getElementById("themeBtn").textContent = dark ? "☾" : "☀";
@@ -522,9 +556,21 @@
       };
     });
 
-    const addModal = document.getElementById("addModal"), delModal = document.getElementById("delModal");
-    function closeAdd() { addModal.classList.remove("open"); document.getElementById("addForm").reset(); clearSelectedImage(); showErr("addErr", ""); }
-    function closeDel() { delModal.classList.remove("open"); document.getElementById("delForm").reset(); showErr("delErr", ""); pendingDeleteId = null; }
+    const addModal = document.getElementById("addModal");
+    const delModal = document.getElementById("delModal");
+
+    function closeAdd() {
+      addModal.classList.remove("open");
+      document.getElementById("addForm").reset();
+      clearSelectedImage();
+      showErr("addErr", "");
+    }
+    function closeDel() {
+      delModal.classList.remove("open");
+      document.getElementById("delForm").reset();
+      showErr("delErr", "");
+      pendingDeleteId = null;
+    }
 
     document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
     document.getElementById("closeAddBtn").onclick = closeAdd;
@@ -538,35 +584,58 @@
       e.preventDefault();
       showErr("addErr", "");
       const btn = document.getElementById("uploadBtn");
-      btn.disabled = true; btn.textContent = "እየጫነ ነው...";
+      btn.disabled = true;
+      btn.textContent = "እየጫነ ነው...";
       try {
-        if (!(await verifyPw(document.getElementById("pPw").value))) throw new Error("የባለ ሱቁ ሚስጥር ቁጥር ትክክል አይደለም።");
+        if (!(await verifyPw(document.getElementById("pPw").value))) {
+          throw new Error("የባለ ሱቁ ሚስጥር ቁጥር ትክክል አይደለም።");
+        }
         const finalImg = pendingImgData || document.getElementById("pImgUrl").value.trim();
-        await addDoc(productsCol, {
-          name: document.getElementById("pName").value.trim(),
-          price: Number(document.getElementById("pPrice").value),
-          currency: document.getElementById("pCurrency").value || "ETB",
-          category: document.getElementById("pCat").value.trim() || "ልብስ",
-          definition: document.getElementById("pDef").value.trim(),
-          imageUrl: finalImg,
-          createdAt: Date.now()
+        const res = await fetch(DB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: {
+              name: { stringValue: document.getElementById("pName").value.trim() },
+              price: { doubleValue: Number(document.getElementById("pPrice").value) },
+              currency: { stringValue: document.getElementById("pCurrency").value || "ETB" },
+              category: { stringValue: document.getElementById("pCat").value.trim() || "ልብስ" },
+              definition: { stringValue: document.getElementById("pDef").value.trim() },
+              imageUrl: { stringValue: finalImg },
+              createdAt: { integerValue: String(Date.now()) }
+            }
+          })
         });
+        if (!res.ok) throw new Error("መጫን አልተቻለም (Firebase permission ይፈትሹ)።");
         closeAdd();
-      } catch (err) { showErr("addErr", err.message); }
-      finally { btn.disabled = false; btn.textContent = "ፕሮዳክቱን ጫን"; }
+        await loadProducts();
+      } catch (err) {
+        showErr("addErr", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ፕሮዳክቱን ጫን";
+      }
     };
 
     document.getElementById("delForm").onsubmit = async (e) => {
       e.preventDefault();
       showErr("delErr", "");
       try {
-        if (!(await verifyPw(document.getElementById("delPw").value))) throw new Error("የባለ ሱቁ ሚስጥር ቁጥር ትክክል አይደለም።");
-        if (pendingDeleteId) await deleteDoc(doc(db, "products", pendingDeleteId));
+        if (!(await verifyPw(document.getElementById("delPw").value))) {
+          throw new Error("የባለ ሱቁ ሚስጥር ቁጥር ትክክል አይደለም።");
+        }
+        if (pendingDeleteId) {
+          await fetch(DB_URL + "/" + pendingDeleteId, { method: "DELETE" });
+        }
         closeDel();
-      } catch (err) { showErr("delErr", err.message); }
+        await loadProducts();
+      } catch (err) {
+        showErr("delErr", err.message);
+      }
     };
 
     render();
+    loadProducts();
   </script>
 </body>
 </html>
