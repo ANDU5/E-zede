@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ዜድ ኦንላይን ሱቅ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --header: rgba(255, 255, 255, 0.94);
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --pill-active-bg: #0f172a;
+      --pill-active-fg: #ffffff;
+    }
+    html.dark {
+      --bg: #0c1322;
+      --header: rgba(12, 19, 34, 0.94);
+      --surface: #141d31;
+      --surface-alt: #11192c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #24314a;
+      --accent: #2dd4bf;
+      --pill-active-bg: #ffffff;
+      --pill-active-fg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--header);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #2dd4bf; color: #020617;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 19px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .header-actions { display: flex; gap: 10px; }
+
+    .hero {
+      margin-top: 18px;
+      border-radius: 22px;
+      padding: 26px 24px;
+      background: linear-gradient(135deg, #0f2937 0%, #0e3f49 52%, #0d7367 100%);
+      color: #ffffff;
+    }
+    .hero-kicker { font-size: 12px; color: #99f6e4; margin: 0; font-weight: 500; }
+    .hero h1 { margin: 8px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; }
+    .hero p { margin: 0; font-size: 14px; color: #e2e8f0; }
+
+    .search {
+      width: 100%; margin-top: 18px;
+      padding: 13px 16px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 15px;
+    }
+    .cats { display: flex; gap: 10px; overflow-x: auto; margin-top: 14px; padding-bottom: 4px; }
+    .cat-btn {
+      padding: 9px 18px; border-radius: 999px; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--pill-active-bg); color: var(--pill-active-fg); border-color: transparent; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+    .sort {
+      padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-size: 14px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .media {
+      position: relative; aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, #132238, #123743, #0f766e);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+      font-weight: 700; font-size: 18px; overflow: hidden; text-align: center; padding: 12px;
+    }
+    .media.has-img { padding: 0; }
+    .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fav-btn {
+      position: absolute; top: 12px; right: 12px;
+      width: 38px; height: 38px; border-radius: 999px; border: 0;
+      background: rgba(255,255,255,0.95); color: #0f172a; font-size: 18px; cursor: pointer;
+    }
+    .fav-btn.saved { color: #0f766e; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .card-meta { font-size: 12px; color: var(--muted); }
+    .card-title { margin: 6px 0 0; font-size: 16px; font-weight: 600; }
+    .card-def { margin: 6px 0 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
+    .card-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .price { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .del-btn {
+      background: none; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 6px;
+    }
+    .del-btn:hover { color: #ef4444; }
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+      border: 1px dashed var(--border); border-radius: 18px; color: var(--muted);
+    }
+
+    /* Bottom nav: ONLY Home, Search, Saved (No Cart, No Orders) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 20;
+      background: var(--header); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-family: inherit; font-size: 14px;
+    }
+    .preview-box {
+      display: none; align-items: center; gap: 12px; margin-top: 8px;
+      padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt);
+    }
+    .preview-box.show { display: flex; }
+    .preview-box img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; display: block; }
+    .btn-primary {
+      padding: 10px 16px; border-radius: 10px; border: 0;
+      background: #14b8a6; color: #020617; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); cursor: pointer;
+    }
+    .btn-danger {
+      padding: 10px 16px; border-radius: 10px; border: 0;
+      background: #dc2626; color: #ffffff; font-weight: 600; cursor: pointer;
+    }
+    .err {
+      display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 10px;
+      background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; font-size: 13px;
+    }
+    html.dark .err {
+      background: #450a0a; border-color: #991b1b; color: #fecaca;
+    }
+    .err.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#top" class="brand"><span class="brand-icon">E</span>ወዜ</a>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openAddBtn" aria-label="Add product">+</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" id="heroCard">
+      <p class="hero-kicker">ልብስ መሸጫ </p>
+      <h1>እንኳን ደህና መጡ ወዴ ዜድ</h1>
+      <p>በ ዜድ ኦንላይን መተግበርያ የተለያዩ ልብሶችን ዋጋ, ብራንዶችን መመልከት ይችላሉ</p>
+    </section>
+
+    <input type="search" id="searchInput" class="search" placeholder="Search E-Shop products..." />
+    <div class="cats" id="catBar"></div>
+
+    <div class="row">
+      <span id="productCount" style="font-size:14px;color:var(--muted);">ምንም የለም</span>
+      <select id="sortSelect" class="sort" aria-label="Sort products">
+        <option value="featured">ዝርዝር</option>
+        <option value="price-asc">ዋጋ: ከትንሽ ወደ ትልቅ</option>
+        <option value="price-desc">ዋጋ:  ከትልቅ ወደ ትንሽ</option>
+      </select>
+    </div>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <!-- Only Home, Search, Saved (No Cart, No Orders) -->
+  <nav class="bottom-nav" aria-label="Navigation">
+    <button type="button" class="nav-btn active" data-tab="home">⌂<span>እቃወች</span></button>
+    <button type="button" class="nav-btn" data-tab="search">⌕<span>ፈልግ</span></button>
+    <button type="button" class="nav-btn" data-tab="saved">♡<span>የተወደዱ</span></button>
+  </nav>
+
+  <!-- Add Product Modal -->
+  <div class="backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="addTitle">እቃ ጨምር</h2>
+        <button type="button" class="btn-ghost" id="closeAddBtn">ዉጣ</button>
+      </div>
+      <div class="err" id="addErr" role="alert"></div>
+      <form id="addForm">
+        <div class="field"><label for="pName">የፖሮዳክት ስም</label><input id="pName" required maxlength="80" /></div>
+        <div class="field-row">
+          <div class="field"><label for="pPrice">ዋጋ</label><input id="pPrice" type="number" step="0.01" min="0" required /></div>
+          <div class="field">
+            <label for="pCurrency">Currency</label>
+            <select id="pCurrency">
+              <option value="USD">US Dollar ($)</option>
+              <option value="ETB">Ethiopian Birr (Br)</option>
+              <option value="EUR">Euro (€)</option>
+              <option value="GBP">British Pound (£)</option>
+              <option value="KES">Kenyan Shilling (KSh)</option>
+              <option value="AED">UAE Dirham (AED)</option>
+              <option value="SAR">Saudi Riyal (SAR)</option>
+              <option value="CAD">Canadian Dollar (CA$)</option>
+              <option value="NGN">Nigerian Naira (₦)</option>
+              <option value="INR">Indian Rupee (₹)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="pCat">ምድብ</label><input id="pCat" value="Audio" maxlength="40" /></div>
+        <div class="field"><label for="pDef">ስለዝህ</label><textarea id="pDef" rows="3" required maxlength="800"></textarea></div>
+        <div class="field">
+          <label for="pImg">ፎቶ ያስገቡ</label>
+          <input id="pImg" type="file" accept="image/jpeg,image/png,image/*" />
+          <div class="preview-box" id="previewBox">
+            <img id="previewImg" alt="Preview" />
+            <div style="flex:1;font-size:12px;color:var(--muted);">
+              <div id="previewText">ፎቶ ዝግጁ ነዉ</div>
+              <button type="button" class="del-btn" id="clearImgBtn" style="padding:2px 0;">ፎቶዉን አጥፋ</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pImgUrl">ፎቶ ወይም url</label>
+          <input id="pImgUrl" type="url" placeholder="https://example.com/photo.jpg" />
+        </div>
+        <div class="field" style="border-top:1px solid var(--border);padding-top:12px;">
+          <label for="pPw">የባለ ሱቁ ምስጥር ቁጥር</label>
+          <input id="pPw" type="password" required placeholder="Enter shopkeeper password" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-ghost" id="cancelAddBtn">አጥፋ</button>
+          <button type="submit" class="btn-primary" id="uploadBtn">ፕሮዳክቱን ጫን</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Product Modal -->
+  <div class="backdrop" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="delTitle">ፕሮዳክቱን አጥፋ</h2>
+        <button type="button" class="btn-ghost" id="closeDelBtn">ዉጣ</button>
+      </div>
+      <div class="err" id="delErr" role="alert"></div>
+      <form id="delForm">
+        <p id="delText" style="margin:0 0 12px;font-size:14px;color:var(--muted);"></p>
+        <div class="field">
+          <label for="delPw">የባለ ሱቁ ምስጥር ቁጥር</label>
+          <input id="delPw" type="password" required placeholder="Enter shopkeeper password" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-ghost" id="cancelDelBtn">ሰርዝ</button>
+          <button type="submit" class="btn-danger">አጥፋ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SHOPKEEPER_PASSWORD_HASH = "c6b3491f15b3f66f30c82b87431e60114de8abe2e423cb5fdb5ae856b6f64279";
+    const ITEMS_KEY = "eshop_items_v1";
+    const SAVED_KEY = "eshop_saved_v1";
+    const CURRENCY_KEY = "eshop_currency_v1";
+
+    let activeTab = "home";
+    let activeCat = "All";
+    let pendingImgData = "";
+    let pendingDeleteId = null;
+
+    function getItems() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ITEMS_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    function setItems(list) {
+      try {
+        localStorage.setItem(ITEMS_KEY, JSON.stringify(list));
+      } catch {
+        throw new Error("Storage is full. Try deleting old items or using an Image URL.");
+      }
+    }
+    function getSaved() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    function setSaved(list) {
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function formatMoney(amount, code) {
+      const val = Number(amount) || 0;
+      const cur = code || "USD";
+      const hasDec = val % 1 !== 0;
+      if (cur === "ETB") {
+        return val.toLocaleString("en-US", {
+          minimumFractionDigits: hasDec ? 2 : 0,
+          maximumFractionDigits: 2
+        }) + " ETB";
+      }
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: cur,
+          minimumFractionDigits: hasDec ? 2 : 0,
+          maximumFractionDigits: 2
+        }).format(val);
+      } catch {
+        return val.toLocaleString("en-US") + " " + cur;
+      }
+    }
+
+    function sha256Fallback(str) {
+      function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const bytes = new TextEncoder().encode(str);
+      const words = [];
+      for (let i = 0; i < bytes.length; i++) words[i >> 2] |= bytes[i] << ((3 - (i % 4)) * 8);
+      const bitLen = bytes.length * 8;
+      words[bitLen >> 5] |= 0x80 << (24 - (bitLen % 32));
+      words[(((bitLen + 64) >> 9) << 4) + 15] = bitLen;
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const W = new Array(64);
+      for (let i = 0; i < words.length; i += 16) {
+        for (let t = 0; t < 16; t++) W[t] = words[i + t] | 0;
+        for (let t = 16; t < 64; t++) {
+          const s0 = rightRotate(W[t-15],7) ^ rightRotate(W[t-15],18) ^ (W[t-15]>>>3);
+          const s1 = rightRotate(W[t-2],17) ^ rightRotate(W[t-2],19) ^ (W[t-2]>>>10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rightRotate(e,6) ^ rightRotate(e,11) ^ rightRotate(e,25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rightRotate(a,2) ^ rightRotate(a,13) ^ rightRotate(a,22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) | 0;
+          h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+        }
+        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    async function verifyPw(pw) {
+      let hex;
+      if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+        hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      } else {
+        hex = sha256Fallback(pw);
+      }
+      return hex === SHOPKEEPER_PASSWORD_HASH.toLowerCase();
+    }
+
+    function compressImage(source, w, h) {
+      const maxDim = 900;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.max(1, Math.round(h * maxDim / w)); w = maxDim; }
+        else { w = Math.max(1, Math.round(w * maxDim / h)); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(source, 0, 0, w, h);
+      return canvas.toDataURL("image/jpeg", 0.8);
+    }
+
+    async function readImg(file) {
+      if (!file) return "";
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bmp = await createImageBitmap(file);
+          const out = compressImage(bmp, bmp.width, bmp.height);
+          if (typeof bmp.close === "function") bmp.close();
+          return out;
+        } catch {}
+      }
+      try {
+        return await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const out = compressImage(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+              URL.revokeObjectURL(url);
+              resolve(out);
+            } catch (err) { URL.revokeObjectURL(url); reject(err); }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+          img.src = url;
+        });
+      } catch {}
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = typeof reader.result === "string" ? reader.result : "";
+          const img = new Image();
+          img.onload = () => {
+            try {
+              resolve(compressImage(img, img.naturalWidth || img.width, img.naturalHeight || img.height));
+            } catch {
+              resolve(raw);
+            }
+          };
+          img.onerror = () => reject(new Error("Could not decode this photo. Try a standard JPG or PNG image, or paste an Image URL."));
+          img.src = raw;
+        };
+        reader.onerror = () => reject(new Error("Could not read this file. Save it as JPG or PNG on your device or paste an Image URL."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function isSafeImageSrc(url) {
+      if (!url || typeof url !== "string") return false;
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(url)) return true;
+      try {
+        const u = new URL(url);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.toggle("show", Boolean(msg));
+    }
+
+    function clearSelectedImage() {
+      pendingImgData = "";
+      document.getElementById("pImg").value = "";
+      document.getElementById("previewBox").classList.remove("show");
+      document.getElementById("previewImg").removeAttribute("src");
+    }
+
+    document.getElementById("pImg").addEventListener("change", async (e) => {
+      showErr("addErr", "");
+      const file = e.target.files && e.target.files[0];
+      if (!file) { clearSelectedImage(); return; }
+      const btn = document.getElementById("uploadBtn");
+      btn.disabled = true;
+      document.getElementById("previewText").textContent = "Preparing photo...";
+      document.getElementById("previewBox").classList.add("show");
+      try {
+        pendingImgData = await readImg(file);
+        document.getElementById("previewImg").src = pendingImgData;
+        document.getElementById("previewText").textContent = "Photo ready";
+      } catch (err) {
+        clearSelectedImage();
+        showErr("addErr", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("clearImgBtn").addEventListener("click", clearSelectedImage);
+
+    function render() {
+      const items = getItems();
+      const saved = getSaved();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+
+      document.getElementById("heroCard").style.display = activeTab === "home" ? "block" : "none";
+
+      const cats = ["All", ...new Set(items.map(i => i.category || "General"))];
+      const catBar = document.getElementById("catBar");
+      catBar.replaceChildren();
+      if (activeTab !== "saved") {
+        cats.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (activeCat === c ? " active" : "");
+          btn.textContent = c;
+          btn.onclick = () => { activeCat = c; render(); };
+          catBar.appendChild(btn);
+        });
+      }
+
+      const filtered = items.filter(i => {
+        const okTab = activeTab !== "saved" || saved.includes(i.id);
+        const okCat = activeTab === "saved" || activeCat === "All" || (i.category || "General") === activeCat;
+        const okQ = !q || i.name.toLowerCase().includes(q) || i.definition.toLowerCase().includes(q);
+        return okTab && okCat && okQ;
+      });
+      if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
+      if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+
+      document.getElementById("productCount").textContent = filtered.length + (filtered.length === 1 ? " product" : " products");
+      const grid = document.getElementById("grid");
+      grid.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = activeTab === "saved" ? "No saved items yet." : "No products uploaded yet. Tap + to add one.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const media = document.createElement("div");
+        media.className = "media";
+        if (isSafeImageSrc(item.imageUrl)) {
+          media.classList.add("has-img");
+          const img = document.createElement("img");
+          img.src = item.imageUrl;
+          img.alt = item.name;
+          img.referrerPolicy = "no-referrer";
+          img.onerror = () => {
+            media.classList.remove("has-img");
+            img.remove();
+            media.insertBefore(document.createTextNode(item.category || "Product"), fav);
+          };
+          media.appendChild(img);
+        } else {
+          media.textContent = item.category || "Product";
+        }
+
+        const isSaved = saved.includes(item.id);
+        const fav = document.createElement("button");
+        fav.type = "button";
+        fav.className = "fav-btn" + (isSaved ? " saved" : "");
+        fav.setAttribute("aria-label", isSaved ? "Remove from saved" : "Save item");
+        fav.textContent = isSaved ? "♥" : "♡";
+        fav.onclick = () => {
+          const cur = getSaved();
+          setSaved(cur.includes(item.id) ? cur.filter(id => id !== item.id) : [...cur, item.id]);
+          render();
+        };
+        media.appendChild(fav);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const meta = document.createElement("div");
+        meta.className = "card-meta"; meta.textContent = item.category || "General";
+        const title = document.createElement("h3");
+        title.className = "card-title"; title.textContent = item.name;
+        const def = document.createElement("p");
+        def.className = "card-def"; def.textContent = item.definition;
+
+        const foot = document.createElement("div");
+        foot.className = "card-foot";
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = formatMoney(item.price, item.currency);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => {
+          pendingDeleteId = item.id;
+          document.getElementById("delText").textContent = 'Remove "' + item.name + '"?';
+          showErr("delErr", "");
+          document.getElementById("delForm").reset();
+          document.getElementById("delModal").classList.add("open");
+        };
+
+        foot.append(price, delBtn);
+        body.append(meta, title, def, foot);
+        card.append(media, body);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("themeBtn").onclick = () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = dark ? "☾" : "☀";
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        if (activeTab === "search") document.getElementById("searchInput").focus();
+        render();
+      };
+    });
+
+    const addModal = document.getElementById("addModal");
+    const delModal = document.getElementById("delModal");
+
+    try {
+      const savedCur = localStorage.getItem(CURRENCY_KEY);
+      if (savedCur) document.getElementById("pCurrency").value = savedCur;
+    } catch {}
+
+    function closeAdd() {
+      addModal.classList.remove("open");
+      document.getElementById("addForm").reset();
+      try {
+        const savedCur = localStorage.getItem(CURRENCY_KEY);
+        if (savedCur) document.getElementById("pCurrency").value = savedCur;
+      } catch {}
+      clearSelectedImage();
+      showErr("addErr", "");
+    }
+    function closeDel() {
+      delModal.classList.remove("open");
+      document.getElementById("delForm").reset();
+      showErr("delErr", "");
+      pendingDeleteId = null;
+    }
+
+    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
+    document.getElementById("closeAddBtn").onclick = closeAdd;
+    document.getElementById("cancelAddBtn").onclick = closeAdd;
+    document.getElementById("closeDelBtn").onclick = closeDel;
+    document.getElementById("cancelDelBtn").onclick = closeDel;
+    addModal.addEventListener("click", (e) => { if (e.target === addModal) closeAdd(); });
+    delModal.addEventListener("click", (e) => { if (e.target === delModal) closeDel(); });
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("sortSelect").onchange = render;
+
+    document.getElementById("addForm").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("addErr", "");
+      try {
+        if (!(await verifyPw(document.getElementById("pPw").value))) {
+          throw new Error("Incorrect shopkeeper password.");
+        }
+        const urlInput = document.getElementById("pImgUrl").value.trim();
+        let finalImg = pendingImgData;
+        if (!finalImg && urlInput) {
+          if (!isSafeImageSrc(urlInput)) {
+            throw new Error("Image URL must start with http:// or https://");
+          }
+          finalImg = urlInput;
+        }
+        const currency = document.getElementById("pCurrency").value || "USD";
+        try { localStorage.setItem(CURRENCY_KEY, currency); } catch {}
+        const list = getItems();
+        list.unshift({
+          id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+          name: document.getElementById("pName").value.trim(),
+          price: Number(document.getElementById("pPrice").value),
+          currency,
+          category: document.getElementById("pCat").value.trim() || "General",
+          definition: document.getElementById("pDef").value.trim(),
+          imageUrl: finalImg
+        });
+        setItems(list);
+        closeAdd();
+        render();
+      } catch (err) {
+        showErr("addErr", err.message);
+      }
+    };
+
+    document.getElementById("delForm").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("delErr", "");
+      try {
+        if (!(await verifyPw(document.getElementById("delPw").value))) {
+          throw new Error("Incorrect shopkeeper password.");
+        }
+        const next = getItems().filter(i => i.id !== pendingDeleteId);
+        setItems(next);
+        setSaved(getSaved().filter(id => id !== pendingDeleteId));
+        closeDel();
+        render();
+      } catch (err) {
+        showErr("delErr", err.message);
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
